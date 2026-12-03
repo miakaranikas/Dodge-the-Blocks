@@ -43,15 +43,31 @@
         }
     </script>
 
-    <script id="fragment-shader" type="x-shader/x-fragment">
-        precision mediump float;
+    
+<script id="fragment-shader" type="x-shader/x-fragment">
+    precision mediump float;
 
-        uniform vec4 uColor;
+    uniform vec4 uColor;
+    uniform vec3 uFaceNormal;
+    uniform mat3 uNormalMatrix;
 
-        void main() {
-            gl_FragColor = uColor;
-        }
-    </script>
+    void main() {
+        // Direction of our virtual light
+        vec3 lightDirection = normalize(vec3(-0.5, 0.8, 0.6));
+
+        // Direction the current cube face is pointing
+        vec3 normal = normalize(uNormalMatrix * uFaceNormal);
+
+        // Calculate how much light reaches the surface
+        float diffuse = max(dot(normal, lightDirection), 0.0);
+
+        // Ambient light keeps darker faces visible
+        float brightness = 0.35 + 0.65 * diffuse;
+
+        gl_FragColor = vec4(uColor.rgb * brightness, uColor.a);
+    }
+</script>
+
 
     <script src="MV.js"></script>
     <script src="initShaders.js"></script>
@@ -117,6 +133,22 @@
                 gl.getUniformLocation(program, "projectionMatrix");
             const colorLoc = gl.getUniformLocation(program, "uColor");
 
+            
+// Lighting uniform locations
+const normalLoc = gl.getUniformLocation(program, "uFaceNormal");
+const normalMatrixLoc = gl.getUniformLocation(program, "uNormalMatrix");
+
+// Direction each face of cube points
+const faceNormals = [
+    vec3(0, 0, 1),    // Front
+    vec3(1, 0, 0),    // Right
+    vec3(0, -1, 0),   // Bottom
+    vec3(0, 1, 0),    // Top
+    vec3(0, 0, -1),   // Back
+    vec3(-1, 0, 0)    // Left
+];
+
+
             let view = lookAt(
                 vec3(0, 6, 10),
                 vec3(0, 0, -3),
@@ -134,20 +166,35 @@
                 projectionLoc, false, flatten(projection)
             );
 
-            function drawCube(x, y, z, sx, sy, sz, color) {
-                const model = mult(
-                    translate(x, y, z),
-                    scalem(sx, sy, sz)
-                );
+            
+function drawCube(x, y, z, sx, sy, sz, color) {
+    const model = mult(
+        translate(x, y, z),
+        scalem(sx, sy, sz)
+    );
 
-                const modelView = mult(view, model);
+    const modelView = mult(view, model);
 
-                gl.uniformMatrix4fv(
-                    modelViewLoc, false, flatten(modelView)
-                );
-                gl.uniform4fv(colorLoc, color);
-                gl.drawArrays(gl.TRIANGLES, 0, points.length);
-            }
+    gl.uniformMatrix4fv(
+        modelViewLoc, false, flatten(modelView)
+    );
+
+    gl.uniform4fv(colorLoc, color);
+
+    // Correctly transform normals for scaled objects
+    gl.uniformMatrix3fv(
+        normalMatrixLoc,
+        false,
+        flatten(normalMatrix(model, true))
+    );
+
+    // Draw each face with its own surface normal
+    for (let i = 0; i < 6; i++) {
+        gl.uniform3fv(normalLoc, faceNormals[i]);
+        gl.drawArrays(gl.TRIANGLES, i * 6, 6);
+    }
+}
+
 
             let playerLane = 0;
             let textbookY = 3.5;
