@@ -25,7 +25,9 @@
 
     <canvas id="gl-canvas" width="900" height="500"></canvas>
     
-    <p id="game-status">Lives: 3</p>
+<p id="game-status">Lives: 3 | Score: 0 | Time: 60s</p>
+<button id="restart-button">Restart Game</button>
+
 
 
     <p>Use A and D to move between lanes.</p>
@@ -156,6 +158,36 @@
             let lives = 3;
             let gameOver = false;
 
+            
+let score = 0;
+let timeLeft = 60;
+let lastFrameTime = performance.now();
+
+// Update the information on the screen
+function updateStatus(message = "") {
+    document.getElementById("game-status").textContent =
+        message || "Lives: " + lives +
+        " | Score: " + score +
+        " | Time: " + Math.ceil(timeLeft) + "s";
+}
+
+// Restart 
+function restartGame() {
+    lives = 3;
+    score = 0;
+    timeLeft = 60;
+    playerLane = 0;
+    gameOver = false;
+    lastFrameTime = performance.now();
+
+    resetTextbook();
+    updateStatus();
+}
+
+document.getElementById("restart-button")
+    .addEventListener("click", restartGame);
+
+
             // Move textbook back to the top in a random lane
             function resetTextbook() {
                 textbookY = 3.5;
@@ -252,32 +284,49 @@ document.addEventListener("keydown", function(event) {
                
             
     
-function animate() {
+
+function animate(now) {
+    const deltaTime = Math.min(
+        (now - lastFrameTime) / 1000, 0.1
+    );
+    lastFrameTime = now;
+
     if (!gameOver) {
-        textbookY -= 0.025;
+        // Countdown timer
+        timeLeft = Math.max(0, timeLeft - deltaTime);
 
-        // Check whether the textbook hits the player
-        if (
-            textbookLane === playerLane &&
-            textbookY <= 0.6 &&
-            textbookY >= -0.25
-        ) {
-            lives--;
+        if (timeLeft <= 0) {
+            gameOver = true;
+            updateStatus("You Win! Final Score: " + score);
+        } else {
+            // Move the textbook downward
+            textbookY -= 1.5 * deltaTime;
 
-            if (lives <= 0) {
-                gameOver = true;
-                document.getElementById("game-status").textContent =
-                    "Game Over! Refresh to play again.";
-            } else {
-                document.getElementById("game-status").textContent =
-                    "Lives: " + lives;
+            // Check for a collision
+            if (
+                textbookLane === playerLane &&
+                textbookY <= 0.6 &&
+                textbookY >= -0.25
+            ) {
+                lives--;
+
+                if (lives <= 0) {
+                    gameOver = true;
+                    updateStatus("Game Over! Final Score: " + score);
+                } else {
+                    resetTextbook();
+                }
+            }
+
+            // Award points for avoiding a textbook
+            else if (textbookY < -0.25) {
+                score += 10;
                 resetTextbook();
             }
-        }
 
-        // Reset the textbook after it falls past the player
-        else if (textbookY < -0.25) {
-            resetTextbook();
+            if (!gameOver) {
+                updateStatus();
+            }
         }
     }
 
@@ -285,8 +334,8 @@ function animate() {
     requestAnimationFrame(animate);
 }
 
+requestAnimationFrame(animate);
 
-animate();
 
         }
     </script>
