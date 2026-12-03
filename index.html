@@ -24,6 +24,9 @@
     <p>School Survival Game</p>
 
     <canvas id="gl-canvas" width="900" height="500"></canvas>
+    
+    <p id="game-status">Lives: 3</p>
+
 
     <p>Use A and D to move between lanes.</p>
 
@@ -149,6 +152,18 @@
             let cameraAngle = 0;
 
             
+            let textbookLane = -1;
+            let lives = 3;
+            let gameOver = false;
+
+            // Move textbook back to the top in a random lane
+            function resetTextbook() {
+                textbookY = 3.5;
+                textbookLane = Math.floor(Math.random() * 3) - 1;
+            }
+
+
+            
 document.addEventListener("keydown", function(event) {
 
     // A moves the player left
@@ -213,11 +228,14 @@ document.addEventListener("keydown", function(event) {
                     vec4(0.95, 0.55, 0.30, 1)
                 );
                 
-            // Falling textbook
+           
+                    // Falling textbook
                 drawCube(
-                    -2, textbookY, -2, 0.95, 0.3, 0.7,
+                    textbookLane * 2, textbookY, 0.75,
+                    0.95, 0.3, 0.7,
                     vec4(0.85, 0.25, 0.35, 1)
                 );
+
 
 
 
@@ -231,19 +249,43 @@ document.addEventListener("keydown", function(event) {
                     vec4(0.55, 0.65, 0.85, 1)
                 );
             }
-
+               
             
 function animate() {
-    textbookY -= 0.025;
+    
+function animate() {
+    if (!gameOver) {
+        textbookY -= 0.025;
 
-    // Start falling again when the textbook reaches the floor
-    if (textbookY < 0.05) {
-        textbookY = 3.5;
+        // Check whether the textbook hits the player
+        if (
+            textbookLane === playerLane &&
+            textbookY <= 0.6 &&
+            textbookY >= -0.25
+        ) {
+            lives--;
+
+            if (lives <= 0) {
+                gameOver = true;
+                document.getElementById("game-status").textContent =
+                    "Game Over! Refresh to play again.";
+            } else {
+                document.getElementById("game-status").textContent =
+                    "Lives: " + lives;
+                resetTextbook();
+            }
+        }
+
+        // Reset the textbook after it falls past the player
+        else if (textbookY < -0.25) {
+            resetTextbook();
+        }
     }
 
     render();
     requestAnimationFrame(animate);
 }
+
 
 animate();
 
