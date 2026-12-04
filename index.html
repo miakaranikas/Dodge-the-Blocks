@@ -184,6 +184,7 @@ const faceNormals = [
     vec3(0, 1, 0),    // Top
     vec3(0, 0, -1),   // Back
     vec3(-1, 0, 0)    // Left
+    ];
     
 // Create a textbook cover texture
 const bookCanvas = document.createElement("canvas");
@@ -238,7 +239,7 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 const useTextureLoc = gl.getUniformLocation(program, "uUseTexture");
 gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
 
-];
+
 
 
             let view = lookAt(
@@ -260,7 +261,8 @@ gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
 
             
 
-function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0) {
+
+function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false) {
     const model = mult(
     translate(x, y, z),
     mult(
@@ -295,7 +297,7 @@ for (let i = 0; i < 6; i++) {
 
     gl.drawArrays(gl.TRIANGLES, i * 6, 6);
 }
-
+}
 
 
             let playerLane = 0;
