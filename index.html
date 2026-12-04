@@ -167,11 +167,16 @@ const faceNormals = [
             );
 
             
-function drawCube(x, y, z, sx, sy, sz, color) {
+
+function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0) {
     const model = mult(
-        translate(x, y, z),
+    translate(x, y, z),
+    mult(
+        rotateY(rotationY),
         scalem(sx, sy, sz)
-    );
+    )
+);
+
 
     const modelView = mult(view, model);
 
@@ -198,6 +203,9 @@ function drawCube(x, y, z, sx, sy, sz, color) {
 
             let playerLane = 0;
             let textbookY = 3.5;
+            
+let textbookRotation = 0;
+
             let cameraAngle = 0;
 
             
@@ -309,11 +317,13 @@ document.addEventListener("keydown", function(event) {
                 
            
                     // Falling textbook
-                drawCube(
-                    textbookLane * 2, textbookY, 0.75,
-                    0.95, 0.3, 0.7,
-                    vec4(0.85, 0.25, 0.35, 1)
-                );
+                
+drawCube(
+    textbookLane * 2, textbookY, 0.75,
+    0.95, 0.3, 0.7,
+    vec4(0.85, 0.25, 0.35, 1),
+    textbookRotation
+);
 
 
 
@@ -348,6 +358,9 @@ function animate(now) {
         } else {
             // Move the textbook downward
             textbookY -= 1.5 * deltaTime;
+            
+            textbookRotation += 90 * deltaTime;
+
 
             // Check for a collision
             if (
