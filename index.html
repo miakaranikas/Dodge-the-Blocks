@@ -449,6 +449,37 @@ drawCube(
                     vec4(0.55, 0.65, 0.85, 1)
                 );
 
+ // School lockers along both hallway walls
+for (let z = -5; z <= 1; z += 1.2) {
+
+    // Left locker
+    drawCube(
+        -2.84, 0.48, z,
+        0.18, 1.7, 0.95,
+        vec4(0.25, 0.48, 0.70, 1)
+    );
+
+    // Right locker
+    drawCube(
+        2.84, 0.48, z,
+        0.18, 1.7, 0.95,
+        vec4(0.25, 0.48, 0.70, 1)
+    );
+
+    // Silver locker handles
+    drawCube(
+        -2.71, 0.3, z + 0.2,
+        0.05, 0.2, 0.06,
+        vec4(0.9, 0.9, 0.95, 1)
+    );
+
+    drawCube(
+        2.71, 0.3, z + 0.2,
+        0.05, 0.2, 0.06,
+        vec4(0.9, 0.9, 0.95, 1)
+    );
+}
+
                 drawCube(
                     3.1, 0.7, -2, 0.3, 2.5, 8,
                     vec4(0.55, 0.65, 0.85, 1)
