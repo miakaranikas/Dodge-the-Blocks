@@ -32,18 +32,25 @@
 
     <p>Use A and D to move between lanes.</p>
 
-    <script id="vertex-shader" type="x-shader/x-vertex">
-        attribute vec4 vPosition;
+    
+<script id="vertex-shader" type="x-shader/x-vertex">
+    attribute vec4 vPosition;
+    attribute vec2 aTexCoord;
 
-        uniform mat4 modelViewMatrix;
-        uniform mat4 projectionMatrix;
+    uniform mat4 modelViewMatrix;
+    uniform mat4 projectionMatrix;
 
-        void main() {
-            gl_Position = projectionMatrix * modelViewMatrix * vPosition;
-        }
-    </script>
+    varying vec2 fTexCoord;
+
+    void main() {
+        fTexCoord = aTexCoord;
+        gl_Position = projectionMatrix * modelViewMatrix * vPosition;
+    }
+</script>
+
 
     
+
 <script id="fragment-shader" type="x-shader/x-fragment">
     precision mediump float;
 
@@ -51,22 +58,30 @@
     uniform vec3 uFaceNormal;
     uniform mat3 uNormalMatrix;
 
-    void main() {
-        // Direction of our virtual light
-        vec3 lightDirection = normalize(vec3(-0.5, 0.8, 0.6));
+    uniform sampler2D uTexture;
+    uniform bool uUseTexture;
+    varying vec2 fTexCoord;
 
-        // Direction the current cube face is pointing
+    void main() {
+        vec3 lightDirection = normalize(vec3(-0.5, 0.8, 0.6));
         vec3 normal = normalize(uNormalMatrix * uFaceNormal);
 
-        // Calculate how much light reaches the surface
         float diffuse = max(dot(normal, lightDirection), 0.0);
-
-        // Ambient light keeps darker faces visible
         float brightness = 0.35 + 0.65 * diffuse;
 
-        gl_FragColor = vec4(uColor.rgb * brightness, uColor.a);
+        vec4 surfaceColor = uColor;
+
+        if (uUseTexture) {
+            surfaceColor = texture2D(uTexture, fTexCoord);
+        }
+
+        gl_FragColor = vec4(
+            surfaceColor.rgb * brightness,
+            surfaceColor.a
+        );
     }
 </script>
+
 
 
     <script src="MV.js"></script>
@@ -126,6 +141,29 @@
             const vPosition = gl.getAttribLocation(program, "vPosition");
             gl.vertexAttribPointer(vPosition, 4, gl.FLOAT, false, 0, 0);
             gl.enableVertexAttribArray(vPosition);
+            
+// Texture coordinates for all 6 cube faces
+const texCoords = [];
+
+for (let i = 0; i < 6; i++) {
+    texCoords.push(
+        vec2(0, 1), vec2(0, 0), vec2(1, 0),
+        vec2(0, 1), vec2(1, 0), vec2(1, 1)
+    );
+}
+
+const texBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, texBuffer);
+gl.bufferData(
+    gl.ARRAY_BUFFER,
+    flatten(texCoords),
+    gl.STATIC_DRAW
+);
+
+const aTexCoord = gl.getAttribLocation(program, "aTexCoord");
+gl.vertexAttribPointer(aTexCoord, 2, gl.FLOAT, false, 0, 0);
+gl.enableVertexAttribArray(aTexCoord);
+
 
             const modelViewLoc =
                 gl.getUniformLocation(program, "modelViewMatrix");
@@ -146,6 +184,60 @@ const faceNormals = [
     vec3(0, 1, 0),    // Top
     vec3(0, 0, -1),   // Back
     vec3(-1, 0, 0)    // Left
+    
+// Create a textbook cover texture
+const bookCanvas = document.createElement("canvas");
+bookCanvas.width = 256;
+bookCanvas.height = 256;
+
+const ctx = bookCanvas.getContext("2d");
+
+// Red cover
+ctx.fillStyle = "#bd3753";
+ctx.fillRect(0, 0, 256, 256);
+
+// White label
+ctx.fillStyle = "#fffaf0";
+ctx.fillRect(24, 24, 208, 208);
+
+// Blue border
+ctx.strokeStyle = "#2f4d8b";
+ctx.lineWidth = 6;
+ctx.strokeRect(35, 35, 186, 186);
+
+// Textbook title
+ctx.textAlign = "center";
+ctx.fillStyle = "#213c79";
+ctx.font = "bold 52px Arial";
+ctx.fillText("MATH", 128, 121);
+
+ctx.font = "bold 21px Arial";
+ctx.fillText("TEXTBOOK", 128, 159);
+
+// Decoration
+ctx.fillStyle = "#bd3753";
+ctx.fillRect(39, 183, 178, 12);
+
+// Upload the cover texture to WebGL
+const bookTexture = gl.createTexture();
+
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, bookTexture);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+gl.texImage2D(
+    gl.TEXTURE_2D, 0, gl.RGBA,
+    gl.RGBA, gl.UNSIGNED_BYTE, bookCanvas
+);
+
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+const useTextureLoc = gl.getUniformLocation(program, "uUseTexture");
+gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
+
 ];
 
 
@@ -194,11 +286,16 @@ function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0) {
     );
 
     // Draw each face with its own surface normal
-    for (let i = 0; i < 6; i++) {
-        gl.uniform3fv(normalLoc, faceNormals[i]);
-        gl.drawArrays(gl.TRIANGLES, i * 6, 6);
-    }
+    
+for (let i = 0; i < 6; i++) {
+    gl.uniform3fv(normalLoc, faceNormals[i]);
+
+    // Apply the cover texture only to the top face
+    gl.uniform1i(useTextureLoc, textured && i === 3 ? 1 : 0);
+
+    gl.drawArrays(gl.TRIANGLES, i * 6, 6);
 }
+
 
 
             let playerLane = 0;
@@ -332,12 +429,15 @@ document.addEventListener("keydown", function(event) {
            
                     // Falling textbook
                 
+
 drawCube(
     textbookLane * 2, textbookY, 0.75,
     0.95, 0.3, 0.7,
     vec4(0.85, 0.25, 0.35, 1),
-    textbookRotation
+    textbookRotation,
+    true
 );
+
 
 
 
