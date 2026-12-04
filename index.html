@@ -209,7 +209,7 @@ let textbookRotation = 0;
             let cameraAngle = 0;
 
             
-            let textbookLane = -1;
+            let textbookLane = Math.floor(Math.random() * 3) - 1;
             let lives = 3;
             let gameOver = false;
 
@@ -244,10 +244,24 @@ document.getElementById("restart-button")
 
 
             // Move textbook back to the top in a random lane
-            function resetTextbook() {
-                textbookY = 3.5;
-                textbookLane = Math.floor(Math.random() * 3) - 1;
-            }
+            
+function resetTextbook() {
+    textbookY = 3.5;
+
+    // Choose a different lane each time
+    const availableLanes = [-1, 0, 1].filter(
+        lane => lane !== textbookLane
+    );
+
+    // Randomly choose one of the other two lanes
+    textbookLane = availableLanes[
+        Math.floor(Math.random() * availableLanes.length)
+    ];
+
+    // Reset the textbook rotation
+    textbookRotation = 0;
+}
+
 
 
             
