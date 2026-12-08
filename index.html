@@ -439,6 +439,55 @@ let score = 0;
 let timeLeft = 60;
 let lastFrameTime = performance.now();
 
+ // Sound effects
+let audioContext = null;
+
+// Enable sound after the player interacts with the game
+function enableSound() {
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    if (!audioContext) {
+        audioContext = new AudioContextClass();
+    }
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+}
+
+// Play a short sound when the student gets hit
+function playHitSound() {
+    if (!audioContext || audioContext.state !== "running") {
+        return;
+    }
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+
+    oscillator.type = "triangle";
+
+    oscillator.frequency.setValueAtTime(360, now);
+    oscillator.frequency.exponentialRampToValueAtTime(
+        110, now + 0.22
+    );
+
+    volume.gain.setValueAtTime(0.12, now);
+    volume.gain.exponentialRampToValueAtTime(
+        0.001, now + 0.22
+    );
+
+    oscillator.connect(volume);
+    volume.connect(audioContext.destination);
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.23);
+}
+
+
 // Update the information on the screen
 function updateStatus(message = "") {
     document.getElementById("game-status").textContent =
@@ -499,6 +548,9 @@ function resetNotebook() {
 
             
 document.addEventListener("keydown", function(event) {
+    
+    enableSound();
+
 
     // A moves the player left
     if (event.key.toLowerCase() === "a" && playerLane > -1) {
@@ -761,6 +813,7 @@ notebookRotation += 70 * deltaTime;
                 textbookY >= -0.25
             ) {
                 lives--;
+                playHitSound();
 
                 if (lives <= 0) {
                     gameOver = true;
@@ -784,6 +837,7 @@ if (
     notebookY >= -0.25
 ) {
     lives--;
+    playHitSound();
 
     if (lives <= 0) {
         gameOver = true;
