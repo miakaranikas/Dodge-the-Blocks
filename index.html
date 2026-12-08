@@ -305,6 +305,11 @@ for (let i = 0; i < 6; i++) {
             
 let textbookRotation = 0;
 
+let notebookY = 6;
+let notebookLane = Math.floor(Math.random() * 3) - 1;
+let notebookRotation = 0;
+
+
             let cameraAngle = 0;
 
             
@@ -334,8 +339,11 @@ function restartGame() {
     gameOver = false;
     lastFrameTime = performance.now();
 
-    resetTextbook();
-    updateStatus();
+    
+resetTextbook();
+resetNotebook();
+updateStatus();
+
 }
 
 document.getElementById("restart-button")
@@ -359,7 +367,15 @@ function resetTextbook() {
 
     // Reset the textbook rotation
     textbookRotation = 0;
+    
+// Reset the yellow notebook in a random lane
+function resetNotebook() {
+    notebookY = 6;
+    notebookLane = Math.floor(Math.random() * 3) - 1;
+    notebookRotation = 0;
 }
+
+
 
 
 
@@ -518,6 +534,14 @@ drawCube(
     vec4(0.85, 0.25, 0.35, 1),
     textbookRotation,
     true
+    
+// Second obstacle: yellow school notebook
+drawCube(
+    notebookLane * 2, notebookY, 0.75,
+    0.95, 0.18, 0.7,
+    vec4(0.95, 0.78, 0.18, 1),
+    notebookRotation
+
 );
 
 
@@ -587,6 +611,11 @@ function animate(now) {
             textbookY -= 1.5 * deltaTime;
             
             textbookRotation += 90 * deltaTime;
+            
+// Move and rotate the yellow notebook
+notebookY -= 1.7 * deltaTime;
+notebookRotation += 70 * deltaTime;
+
 
 
             // Check for a collision
@@ -610,6 +639,30 @@ function animate(now) {
                 score += 10;
                 resetTextbook();
             }
+            
+// Collision detection for the yellow notebook
+if (
+    !gameOver &&
+    notebookLane === playerLane &&
+    notebookY <= 0.6 &&
+    notebookY >= -0.25
+) {
+    lives--;
+
+    if (lives <= 0) {
+        gameOver = true;
+        updateStatus("Game Over! Final Score: " + score);
+    } else {
+        resetNotebook();
+    }
+}
+
+// Award points for dodging the notebook
+else if (!gameOver && notebookY < -0.25) {
+    score += 10;
+    resetNotebook();
+}
+
 
             if (!gameOver) {
                 updateStatus();
