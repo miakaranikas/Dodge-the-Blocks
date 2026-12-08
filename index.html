@@ -28,6 +28,9 @@
 <p id="game-status">Lives: 3 | Score: 0 | Time: 60s</p>
 <button id="restart-button">Restart Game</button>
 
+<button id="music-button">Music: Off</button>
+
+
 
 
     <p>Use A and D to move between lanes.</p>
@@ -485,6 +488,70 @@ function playHitSound() {
 
     oscillator.start(now);
     oscillator.stop(now + 0.23);
+    
+// Background music
+let musicInterval = null;
+let musicStep = 0;
+
+// Original arcade-style melody
+const melody = [262, 330, 392, 330, 294, 349, 440, 349];
+
+function playMusicNote() {
+    if (!audioContext || audioContext.state !== "running") {
+        return;
+    }
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(
+        melody[musicStep % melody.length], now
+    );
+
+    // Keep background music quieter than collision sounds
+    volume.gain.setValueAtTime(0.0001, now);
+    volume.gain.exponentialRampToValueAtTime(
+        0.025, now + 0.03
+    );
+    volume.gain.exponentialRampToValueAtTime(
+        0.0001, now + 0.30
+    );
+
+    oscillator.connect(volume);
+    volume.connect(audioContext.destination);
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.31);
+
+    musicStep++;
+}
+
+function toggleMusic() {
+    enableSound();
+
+    const button = document.getElementById("music-button");
+
+    if (musicInterval !== null) {
+        // Turn music off
+        clearInterval(musicInterval);
+        musicInterval = null;
+        button.textContent = "Music: Off";
+    } else {
+        // Turn music on
+        if (!audioContext) return;
+
+        musicStep = 0;
+        playMusicNote();
+        musicInterval = setInterval(playMusicNote, 400);
+        button.textContent = "Music: On";
+    }
+}
+
+document.getElementById("music-button")
+    .addEventListener("click", toggleMusic);
+
 }
 
 
