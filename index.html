@@ -239,6 +239,57 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 const useTextureLoc = gl.getUniformLocation(program, "uUseTexture");
 gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
 
+ // Create a school tile floor texture
+const floorCanvas = document.createElement("canvas");
+floorCanvas.width = 256;
+floorCanvas.height = 256;
+
+const floorCtx = floorCanvas.getContext("2d");
+
+// Dark lines between tiles
+floorCtx.fillStyle = "#8193a8";
+floorCtx.fillRect(0, 0, 256, 256);
+
+// Draw a 4x4 pattern of school floor tiles
+for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+        floorCtx.fillStyle =
+            (row + col) % 2 === 0 ? "#dce5ed" : "#b8c9d8";
+
+        floorCtx.fillRect(
+            col * 64 + 3,
+            row * 64 + 3,
+            58,
+            58
+        );
+    }
+}
+
+// Upload the floor texture to WebGL
+const floorTexture = gl.createTexture();
+
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, floorTexture);
+
+gl.texImage2D(
+    gl.TEXTURE_2D, 0, gl.RGBA,
+    gl.RGBA, gl.UNSIGNED_BYTE, floorCanvas
+);
+
+gl.texParameteri(
+    gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE
+);
+gl.texParameteri(
+    gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE
+);
+gl.texParameteri(
+    gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR
+);
+gl.texParameteri(
+    gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR
+);
+
+
 
 
 
@@ -262,7 +313,8 @@ gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
             
 
 
-function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false) {
+
+function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false, texture = bookTexture) {
     const model = mult(
     translate(x, y, z),
     mult(
@@ -279,6 +331,13 @@ function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false) {
     );
 
     gl.uniform4fv(colorLoc, color);
+    
+// Choose the correct texture for this object
+if (textured) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+}
+
 
     // Correctly transform normals for scaled objects
     gl.uniformMatrix3fv(
@@ -424,20 +483,28 @@ document.addEventListener("keydown", function(event) {
                     gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT
                 );
 
-                drawCube(
-                    -2, -0.5, -2, 1.8, 0.25, 8,
-                    vec4(0.75, 0.80, 0.95, 1)
-                );
+              
+// Left hallway floor
+drawCube(
+    -2, -0.5, -2, 1.8, 0.25, 8,
+    vec4(0.75, 0.80, 0.95, 1),
+    0, true, floorTexture
+);
 
-                drawCube(
-                    0, -0.5, -2, 1.8, 0.25, 8,
-                    vec4(0.90, 0.90, 0.95, 1)
-                );
+// Middle hallway floor
+drawCube(
+    0, -0.5, -2, 1.8, 0.25, 8,
+    vec4(0.90, 0.90, 0.95, 1),
+    0, true, floorTexture
+);
 
-                drawCube(
-                    2, -0.5, -2, 1.8, 0.25, 8,
-                    vec4(0.75, 0.80, 0.95, 1)
-                );
+// Right hallway floor
+drawCube(
+    2, -0.5, -2, 1.8, 0.25, 8,
+    vec4(0.75, 0.80, 0.95, 1),
+    0, true, floorTexture
+);
+
                 
                 
                 
