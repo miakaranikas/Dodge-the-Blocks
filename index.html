@@ -289,6 +289,58 @@ gl.texParameteri(
     gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR
 );
 
+ // Create school hallway wall texture
+const wallCanvas = document.createElement("canvas");
+wallCanvas.width = 256;
+wallCanvas.height = 256;
+
+const wallCtx = wallCanvas.getContext("2d");
+
+// Gray grout between bricks
+wallCtx.fillStyle = "#8d9ba9";
+wallCtx.fillRect(0, 0, 256, 256);
+
+// Draw rows of light gray school bricks
+for (let row = 0; row < 8; row++) {
+    for (let col = -1; col < 8; col++) {
+        const offset = (row % 2) * 20;
+
+        wallCtx.fillStyle =
+            (row + col) % 2 === 0 ? "#dce5ee" : "#c8d5e2";
+
+        wallCtx.fillRect(
+            col * 40 + offset + 2,
+            row * 32 + 2,
+            38,
+            28
+        );
+    }
+}
+
+// Blue school hallway stripe
+wallCtx.fillStyle = "#315b91";
+wallCtx.fillRect(0, 180, 256, 16);
+
+// Upload the texture to WebGL
+const wallTexture = gl.createTexture();
+
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, wallTexture);
+
+gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    wallCanvas
+);
+
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
 
 
 
@@ -314,7 +366,8 @@ gl.texParameteri(
 
 
 
-function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false, texture = bookTexture) {
+
+function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false, texture = bookTexture, textureFace = 3) {
     const model = mult(
     translate(x, y, z),
     mult(
@@ -352,7 +405,12 @@ for (let i = 0; i < 6; i++) {
     gl.uniform3fv(normalLoc, faceNormals[i]);
 
     // Apply the cover texture only to the top face
-    gl.uniform1i(useTextureLoc, textured && i === 3 ? 1 : 0);
+    
+gl.uniform1i(
+    useTextureLoc,
+    textured && i === textureFace ? 1 : 0
+);
+
 
     gl.drawArrays(gl.TRIANGLES, i * 6, 6);
 }
@@ -617,10 +675,15 @@ drawCube(
 
 
 
-                drawCube(
-                    -3.1, 0.7, -2, 0.3, 2.5, 8,
-                    vec4(0.55, 0.65, 0.85, 1)
-                );
+                
+ // Left school hallway wall
+drawCube(
+    -3.1, 0.7, -2,
+    0.3, 2.5, 8,
+    vec4(0.55, 0.65, 0.85, 1),
+    0, true, wallTexture, 1
+);
+
 
  // School lockers along both hallway walls
 for (let z = -5; z <= 1; z += 1.2) {
@@ -653,11 +716,15 @@ for (let z = -5; z <= 1; z += 1.2) {
     );
 }
 
-                drawCube(
-                    3.1, 0.7, -2, 0.3, 2.5, 8,
-                    vec4(0.55, 0.65, 0.85, 1)
-                );
-            }
+                
+ // Right school hallway wall
+drawCube(
+    3.1, 0.7, -2,
+    0.3, 2.5, 8,
+    vec4(0.55, 0.65, 0.85, 1),
+    0, true, wallTexture, 5
+);
+
                
             
     
