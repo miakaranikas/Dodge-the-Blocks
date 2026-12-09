@@ -583,6 +583,8 @@ document.addEventListener("keydown", function(event) {
 });
 
 
+let view;
+
             function render() {
                 gl.clear(
                     gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT
