@@ -330,6 +330,8 @@ gl.uniform1i(
 }
 
 
+window.drawCube = drawCube;
+
             let playerLane = 0;
             let textbookY = 3.5;
             
