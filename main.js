@@ -586,7 +586,7 @@ document.addEventListener("keydown", function(event) {
 });
 
 
-let view;
+
 
             function render() {
                 gl.clear(
