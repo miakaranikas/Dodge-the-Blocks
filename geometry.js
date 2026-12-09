@@ -8,7 +8,9 @@ function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false, t
 );
 
 
-    const modelView = mult(view, model);
+    
+const modelView = mult(window.cameraView, model);
+
 
     gl.uniformMatrix4fv(
         modelViewLoc, false, flatten(modelView)

@@ -261,6 +261,9 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
                 vec3(0, 1, 0)
             );
 
+window.cameraView = view;
+
+
             const projection = perspective(
                 45,
                 canvas.width / canvas.height,
