@@ -280,7 +280,7 @@ window.cameraView = view;
 
 
 
-function drawCubeBackup(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false, texture = bookTexture, textureFace = 3) {
+function drawCube(x, y, z, sx, sy, sz, color, rotationY = 0, textured = false, texture = bookTexture, textureFace = 3) {
     const model = mult(
     translate(x, y, z),
     mult(
