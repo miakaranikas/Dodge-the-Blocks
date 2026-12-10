@@ -33,6 +33,8 @@ The GitHub Pages version is the recommended way to play.
 | E | Rotate camera right |
 | Restart Game | Restart the game |
 | Music: On/Off | Toggle background music |
+| P | Pause or resume the game |
+
 
 ## Game Rules
 
@@ -99,6 +101,8 @@ When a collision occurs, the player loses a life and a collision sound plays.
 - Restart button
 - Collision sound effect
 - Optional background music
+- Pause and resume functionality using the P key
+
 
 ## Technologies Used
 
