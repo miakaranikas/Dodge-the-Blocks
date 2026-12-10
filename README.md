@@ -119,7 +119,7 @@ When a collision occurs, the player loses a life and a collision sound plays.
 
 ## Team Members
 
-**Mia Karanikas and Abemelek Badebo** ** 
+**Mia Karanikas and Abemelek Badebo**
 
 ## Future Improvements
 
