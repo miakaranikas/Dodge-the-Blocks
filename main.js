@@ -332,6 +332,17 @@ gl.uniform1i(
 
 window.drawCube = drawCube;
 
+// Dark patch on the floor under a falling obstacle; grows as it gets closer
+function drawShadow(lane, y) {
+    if (y < -0.25) return;
+    const size = Math.max(0.35, 1 - y / 7);
+    drawCube(
+        lane * 2, -0.365, 0.75,
+        0.95 * size, 0.02, 0.7 * size,
+        vec4(0.30, 0.33, 0.45, 1)
+    );
+}
+
             let playerLane = 0;
             let textbookY = 3.5;
             
@@ -348,6 +359,8 @@ let notebookRotation = 0;
             let textbookLane = Math.floor(Math.random() * 3) - 1;
             let lives = 3;
             let gameOver = false;
+            let gameStarted = false;
+            let paused = false;
 
             
 let score = 0;
@@ -400,7 +413,7 @@ function playHitSound() {
 
     oscillator.start(now);
     oscillator.stop(now + 0.23);
-    
+}
 // Background music
 let musicInterval = null;
 let musicStep = 0;
@@ -464,7 +477,6 @@ function toggleMusic() {
 document.getElementById("music-button")
     .addEventListener("click", toggleMusic);
 
-}
 
 
 // Update the information on the screen
@@ -485,6 +497,11 @@ const levelNames = [
 
 function updateStatus(message = "") {
     const level = getLevel();
+    // Game over or win: show the end screen with the final score
+    if ( message) {
+        const parts = message.split("! ");
+        showOverlay(parts[0] + "!", parts[1], "Play Again");
+    }
 
     document.getElementById("game-status").textContent =
         message || (
@@ -503,6 +520,9 @@ function restartGame() {
     timeLeft = 60;
     playerLane = 0;
     gameOver = false;
+    gameStarted = true;
+    hideOverlay();
+    paused = false;
     lastFrameTime = performance.now();
 
     
@@ -514,9 +534,27 @@ updateStatus();
 
 document.getElementById("restart-button")
     .addEventListener("click", restartGame);
+    
+// Show or hide the screen on top of the game (start, pause, game over)
+function showOverlay(title, text, buttonLabel) {
+    document.getElementById("overlay-title").textContent = title;
+    document.getElementById("overlay-text").textContent = text;
+    document.getElementById("overlay-button").textContent = buttonLabel;
+    document.getElementById("overlay").style.display = "flex";
+}
+
+function hideOverlay() {
+    document.getElementById("overlay").style.display = "none";
+}
+
+// The big button on the start screen starts the game
+document.getElementById("overlay-button").addEventListener("click", function () {
+    enableSound();
+    restartGame();
+});
 
 
-            // Move textbook back to the top in a random lane
+// Move textbook back to the top in a random lane
             
 function resetTextbook() {
     textbookY = 3.5;
@@ -550,7 +588,14 @@ function resetNotebook() {
 document.addEventListener("keydown", function(event) {
     
     enableSound();
-
+    //P pauses or resumes the game
+    if (event.key.toLowerCase() === "p" && gameStarted && !gameOver) {
+        paused = !paused;
+        if (paused) showOverlay("Paused", "Press P to keep playing.", "Restart");
+        else hideOverlay();
+        return;
+    }
+    if (paused) return;
 
     // A moves the player left
     if (event.key.toLowerCase() === "a" && playerLane > -1) {
@@ -616,9 +661,9 @@ drawCube(
     vec4(0.75, 0.80, 0.95, 1),
     0, true, floorTexture
 );
-
-                
-                
+     //Drop Shadows where obstacle will land
+     drawShadow(textbookLane, textbookY);
+     drawShadow(notebookLane, notebookY);
                 
     // Student character
     const studentX = playerLane * 2;
@@ -789,7 +834,7 @@ function animate(now) {
     );
     lastFrameTime = now;
 
-    if (!gameOver) {
+    if (gameStarted &&!paused && !gameOver) {
         // Countdown timer
         timeLeft = Math.max(0, timeLeft - deltaTime);
 

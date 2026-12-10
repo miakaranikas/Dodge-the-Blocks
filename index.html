@@ -11,10 +11,62 @@
             font-family: Arial, sans-serif;
         }
 
-        canvas {
+                canvas {
             border: 2px solid white;
+            width: 100%;
+            display: block;
+            box-sizing: border-box;
+        }
+
+        #game-wrap {
+            position: relative;
             width: 90%;
             max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Start, pause and game over screen on top of the game */
+        #overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(20, 24, 45, 0.75);
+        }
+
+        #overlay h2 {
+            font-size: 48px;
+            margin: 0;
+        }
+
+        #overlay p {
+            font-size: 20px;
+            margin: 0 0 8px;
+            color: #d8dcf0;
+        }
+
+        button {
+            background: #f2c14e;
+            color: #20243a;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button:hover {
+            background: #ffd56b;
+        }
+
+        #overlay-button {
+            font-size: 22px;
+            padding: 12px 36px;
         }
     </style>
 </head>
@@ -23,8 +75,15 @@
     <h1>Dodge the Blocks</h1>
     <p>School Survival Game</p>
 
-    <canvas id="gl-canvas" width="900" height="500"></canvas>
-    
+    <div id="game-wrap">
+        <canvas id="gl-canvas" width="900" height="500"></canvas>
+
+        <div id="overlay">
+            <h2 id="overlay-title">Dodge the Blocks</h2>
+            <p id="overlay-text">Dodge falling school supplies for 60 seconds.</p>
+            <button id="overlay-button">Start Game</button>
+        </div>
+    </div>    
 <p id="game-status">Lives: 3 | Score: 0 | Time: 60s</p>
 <button id="restart-button">Restart Game</button>
 
@@ -33,7 +92,7 @@
 
 
 
-    <p>Use A and D to move between lanes.</p>
+    <p>Use A and D to move between lanes. Use Q/E to turn the camera. P to pause.</p>
 
     
 <script id="vertex-shader" type="x-shader/x-vertex">
